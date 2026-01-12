@@ -1,5 +1,6 @@
 import express, { Request, Response } from 'express'
 import bcrypt from 'bcrypt'
+import jwt from 'jsonwebtoken'
 import {prisma } from '../client.js'
 
 const router = express.Router()
@@ -44,6 +45,51 @@ router.post('/signup',async(req:Request,res:Response)=>{
         })
     }
     
+})
+
+router.post('/login',async(req:Request,res:Response)=>{
+    try{
+        const{username,password}= req.body
+        if(!username || !password){
+            return res.status(400).json({
+                message:'invalid inputs'
+            })
+        }
+        const user = await prisma.users.findFirst({where:{
+            username
+        }})
+        if(!user){
+            return res.status(401).json({
+                message:'user does not exist'
+            })
+        }
+        const comparePassword = await bcrypt.compare(password,user.password)
+        if(!comparePassword){
+            return res.status(401).json({
+                message:'invalid credentials'
+            })
+        }
+        const token = jwt.sign({
+            username,
+            password
+        },process.env.JWTSECRET as string)
+
+
+        res.status(200).json({
+            success:'true',
+            data:{
+                message:"login successful",
+                token
+            }
+        })
+        
+    }
+    catch(e){
+        console.error('Error in login user',e)
+        res.status(500).json({
+            message:'Internal server error'
+        })
+    }
 })
 
 export default router
