@@ -1,6 +1,6 @@
 import express, { Request, Response } from 'express'
 import bcrypt from 'bcrypt'
-import {prisma } from '../client'
+import {prisma } from '../client.js'
 
 const router = express.Router()
 
@@ -12,7 +12,7 @@ router.post('/signup',async(req:Request,res:Response)=>{
                 message:'invalid inputs'
             })
         }
-        const user = await prisma.users.findFirst({select:{
+        const user = await prisma.users.findFirst({where:{
             username
         }})
         if(user){
