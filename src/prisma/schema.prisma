@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Users{
+  id Int @id @default(autoincrement())
+  username String @unique
+  password String
+  created_at DateTime @default(now())
+  bookedby Bookings[]
+}
+
+model Bookings{
+  id Int @id @default(autoincrement())
+  user Users @relation(fields: [user_id], references: [id])
+  user_id Int
+  car_name String
+  days Int
+  rent_per_day Int
+  status status
+  created_at DateTime @default(now())
+}
+
+enum status{
+  booked
+  completed
+  cancelled
+}
