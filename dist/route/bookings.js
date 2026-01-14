@@ -1,5 +1,7 @@
 import express from 'express';
 import { prisma } from '../lib/prisma.js';
+import { bookingSchema } from '../schema/bookingSchema.js';
+import { ZodError } from 'zod';
 const router = express.Router();
 router.post('/', async (req, res) => {
     try {
@@ -15,10 +17,11 @@ router.post('/', async (req, res) => {
                 message: 'Missing Bearer token'
             });
         }
-        const { carName, days, rentPerDay } = req.body;
+        const validatedData = bookingSchema.parse(req.body);
+        const { carName, days, rentPerDay } = validatedData;
         const day = Number(days);
         const rentperday = Number(rentPerDay);
-        if (day > 365 || rentperday > 2000) {
+        if (day > 365 || rentperday > 2000 || carName == "" || rentperday <= 0 || !carName || !days || !rentPerDay) {
             return res.status(400).json({
                 message: 'invaild inputs'
             });
@@ -33,7 +36,7 @@ router.post('/', async (req, res) => {
             }
         });
         res.status(201).json({
-            success: 'true',
+            success: true,
             data: {
                 message: "Booking created successfully",
                 bookingId: booking.id,
@@ -42,6 +45,11 @@ router.post('/', async (req, res) => {
         });
     }
     catch (error) {
+        if (error instanceof ZodError) {
+            return res.status(400).json({
+                message: 'invalid inputs'
+            });
+        }
         console.error("Error in creating booking", error);
         res.status(500).json({
             message: 'Internal server error'
@@ -49,5 +57,13 @@ router.post('/', async (req, res) => {
     }
 });
 router.get('/', async (req, res) => {
+    try {
+    }
+    catch (error) {
+        console.error('Error in getting all booking', error);
+        res.status(500).json({
+            message: 'Internal server error'
+        });
+    }
 });
 export default router;

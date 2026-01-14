@@ -16,7 +16,10 @@ router.post('/signup', async (req, res) => {
             } });
         if (user) {
             return res.status(409).json({
-                message: 'user already exists'
+                success: false,
+                data: {
+                    message: 'username already exists'
+                }
             });
         }
         const hashedPassword = await bcrypt.hash(password, 8);
@@ -54,13 +57,17 @@ router.post('/login', async (req, res) => {
             } });
         if (!user) {
             return res.status(401).json({
-                message: 'user does not exist'
+                data: {
+                    message: 'user does not exist'
+                }
             });
         }
         const comparePassword = await bcrypt.compare(password, user.password);
         if (!comparePassword) {
             return res.status(401).json({
-                message: 'invalid credentials'
+                data: {
+                    message: 'incorrect password'
+                }
             });
         }
         const token = jwt.sign({
@@ -70,7 +77,7 @@ router.post('/login', async (req, res) => {
             expiresIn: '3d'
         });
         res.status(200).json({
-            success: 'true',
+            success: true,
             data: {
                 message: "login successful",
                 token

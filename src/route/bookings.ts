@@ -1,5 +1,7 @@
 import express, { Request, Response } from 'express'
 import { prisma } from '../lib/prisma.js'
+import { bookingSchema } from '../schema/bookingSchema.js'
+import { ZodError } from 'zod'
 
 const router = express.Router()
 
@@ -19,15 +21,16 @@ router.post('/',async(req:Request, res:Response)=>{
             })
         }
 
-        const {carName, days, rentPerDay} = req.body
+        const validatedData = bookingSchema.parse(req.body)
+        const {carName, days, rentPerDay} = validatedData
 
         const day = Number(days)
         const rentperday = Number(rentPerDay)
 
-        if(day>365 || rentperday > 2000){
+        if (day > 365 || rentperday > 2000 || carName == "" || rentperday <= 0 || !carName || !days || !rentPerDay) {
             return res.status(400).json({
-                message:'invaild inputs'
-            })
+                message: 'invaild inputs'
+            });
         }
 
         const totalCost = day*rentperday
@@ -42,7 +45,7 @@ router.post('/',async(req:Request, res:Response)=>{
         })
 
         res.status(201).json({
-            success:'true',
+            success:true,
             data:{
                 message:"Booking created successfully",
                 bookingId:booking.id,
@@ -51,6 +54,11 @@ router.post('/',async(req:Request, res:Response)=>{
         })
         
     } catch (error) {
+        if(error instanceof ZodError){
+            return res.status(400).json({
+                message:'invalid inputs'
+            })
+        }
         console.error("Error in creating booking",error)
         res.status(500).json({
             message:'Internal server error'
