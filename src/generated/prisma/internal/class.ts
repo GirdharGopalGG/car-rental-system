@@ -20,7 +20,7 @@ const config: runtime.GetPrismaClientConfig = {
   "clientVersion": "7.2.0",
   "engineVersion": "0c8ef2ce45c83248ab3df073180d5eda9e8be7a3",
   "activeProvider": "postgresql",
-  "inlineSchema": "generator client {\n  provider = \"prisma-client\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\nmodel Users {\n  id         Int        @id @default(autoincrement())\n  username   String     @unique\n  password   String\n  created_at DateTime   @default(now())\n  bookedby   Bookings[]\n}\n\nmodel Bookings {\n  id           Int      @id @default(autoincrement())\n  user         Users    @relation(fields: [user_id], references: [id])\n  user_id      Int\n  car_name     String\n  days         Int\n  rent_per_day Int\n  status       status\n  created_at   DateTime @default(now())\n}\n\nenum status {\n  booked\n  completed\n  cancelled\n}\n",
+  "inlineSchema": "generator client {\n  provider = \"prisma-client\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\nmodel Users {\n  id         Int        @id @default(autoincrement())\n  username   String     @unique\n  password   String\n  created_at DateTime   @default(now())\n  bookedby   Bookings[]\n}\n\nmodel Bookings {\n  id           Int      @id @default(autoincrement())\n  user         Users    @relation(fields: [user_id], references: [id])\n  user_id      Int\n  car_name     String\n  days         Int\n  rent_per_day Int\n  status       status   @default(booked)\n  created_at   DateTime @default(now())\n}\n\nenum status {\n  booked\n  completed\n  cancelled\n}\n",
   "runtimeDataModel": {
     "models": {},
     "enums": {},

@@ -22,7 +22,7 @@ model Bookings{
   car_name String
   days Int
   rent_per_day Int
-  status status
+  status status @default(booked)
   created_at DateTime @default(now())
 }
 

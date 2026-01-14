@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
-import {prisma } from '../client.js'
+import {prisma } from '../lib/prisma.js'
 
 const router = express.Router()
 
@@ -70,9 +70,11 @@ router.post('/login',async(req:Request,res:Response)=>{
             })
         }
         const token = jwt.sign({
-            username,
-            password
-        },process.env.JWTSECRET as string)
+            username:user.username,
+            userId:user.id
+        },process.env.JWTSECRET as string,{
+            expiresIn:'3d'
+        })
 
 
         res.status(200).json({

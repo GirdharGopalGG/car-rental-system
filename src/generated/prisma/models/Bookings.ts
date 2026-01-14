@@ -304,7 +304,7 @@ export type BookingsCreateInput = {
   car_name: string
   days: number
   rent_per_day: number
-  status: $Enums.status
+  status?: $Enums.status
   created_at?: Date | string
   user: Prisma.UsersCreateNestedOneWithoutBookedbyInput
 }
@@ -315,7 +315,7 @@ export type BookingsUncheckedCreateInput = {
   car_name: string
   days: number
   rent_per_day: number
-  status: $Enums.status
+  status?: $Enums.status
   created_at?: Date | string
 }
 
@@ -344,7 +344,7 @@ export type BookingsCreateManyInput = {
   car_name: string
   days: number
   rent_per_day: number
-  status: $Enums.status
+  status?: $Enums.status
   created_at?: Date | string
 }
 
@@ -470,7 +470,7 @@ export type BookingsCreateWithoutUserInput = {
   car_name: string
   days: number
   rent_per_day: number
-  status: $Enums.status
+  status?: $Enums.status
   created_at?: Date | string
 }
 
@@ -479,7 +479,7 @@ export type BookingsUncheckedCreateWithoutUserInput = {
   car_name: string
   days: number
   rent_per_day: number
-  status: $Enums.status
+  status?: $Enums.status
   created_at?: Date | string
 }
 
@@ -527,7 +527,7 @@ export type BookingsCreateManyUserInput = {
   car_name: string
   days: number
   rent_per_day: number
-  status: $Enums.status
+  status?: $Enums.status
   created_at?: Date | string
 }
 
