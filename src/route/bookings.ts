@@ -68,6 +68,53 @@ router.post('/',async(req:Request, res:Response)=>{
 
 router.get('/',async(req:Request,res:Response)=>{
     try {
+
+        const bookingId = req.query
+        const summary = req.query
+
+        const booking = await prisma.bookings.findFirst({where:{
+                id:bookingId
+            }})
+
+        if(!booking){
+            return res.status(404).json({
+                message:'bookingId not found'
+            })
+        }
+
+        if(bookingId){
+           res.status(200).json({
+            success:true,
+            data:{
+                booking,
+                totalCost:booking.rent_per_day*booking.days
+            }
+           })
+        }
+        if(summary){
+            const bookings = await prisma.bookings.findMany({
+                where:{
+                    user_id:(req as any).user.id,
+                    status:{
+                        in:['booked','completed']
+                    }
+                },
+                select:{
+                    days:true,
+                    rent_per_day:true   
+                }
+            })
+            res.status(200).json({
+                success:true,
+                data:{
+                    userId: booking.user_id,
+                    username: (req as any).user.username,
+                    totalBookings:'',
+                    totalAmountSpent:''
+
+                }
+            })
+        }
         
     } catch (error) {
         console.error('Error in getting all booking',error)
