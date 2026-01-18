@@ -59,7 +59,7 @@ router.post('/',async(req:Request, res:Response)=>{
                 message:'invalid inputs'
             })
         }
-        console.error("Error in creating booking",error)
+        console.error("Error in creating booking route \n",error)
         res.status(500).json({
             message:'Internal server error'
         })
@@ -69,24 +69,35 @@ router.post('/',async(req:Request, res:Response)=>{
 router.get('/',async(req:Request,res:Response)=>{
     try {
 
-        const bookingId = req.query
-        const summary = req.query
+        const {bookingId, summary} = req.query
 
-        const booking = await prisma.bookings.findFirst({where:{
-                id:bookingId
+        if(bookingId && summary){
+            return res.status(400).json({
+                message:'invalid request'
+            })
+        }
+
+        if(bookingId){
+
+            const booking = await prisma.bookings.findFirst({where:{
+                user_id:(req as any).user.userId,
+                id:Number(bookingId)
             }})
 
-        if(!booking){
+            if(!booking){
             return res.status(404).json({
                 message:'bookingId not found'
             })
         }
 
-        if(bookingId){
            res.status(200).json({
             success:true,
             data:{
-                booking,
+                id: booking.id,
+                car_name:booking.car_name,
+                days: booking.days,
+                rent_per_day: booking.rent_per_day,
+                status: booking.status,
                 totalCost:booking.rent_per_day*booking.days
             }
            })
@@ -94,34 +105,92 @@ router.get('/',async(req:Request,res:Response)=>{
         if(summary){
             const bookings = await prisma.bookings.findMany({
                 where:{
-                    user_id:(req as any).user.id,
+                    user_id:(req as any).user.userId,
                     status:{
                         in:['booked','completed']
                     }
                 },
                 select:{
                     days:true,
-                    rent_per_day:true   
+                    rent_per_day:true,
                 }
             })
+
+            const totalAmt = bookings.reduce((sum,booking)=>{
+                return sum + (booking.days * booking.rent_per_day)
+            },0)
+            
+            
             res.status(200).json({
                 success:true,
                 data:{
-                    userId: booking.user_id,
+                    userId: (req as any).user.userId,
                     username: (req as any).user.username,
-                    totalBookings:'',
-                    totalAmountSpent:''
+                    totalBookings:bookings.length,
+                    totalAmountSpent:totalAmt
 
                 }
             })
         }
+
+        const bookings = await prisma.bookings.findMany({
+            where:{
+                user_id:(req as any).user.userId
+            }
+        })
+        res.status(200).json({
+            success:true,
+            data:bookings
+        })
         
     } catch (error) {
-        console.error('Error in getting all booking',error)
+        console.error('Error in getting all booking route \n',error)
         res.status(500).json({
             message:'Internal server error'
         })
     }
+})
+
+router.put('/:bookingId',async(req:Request,res:Response)=>{
+    try{
+
+    
+    const bookingId = req.query.bookingId
+
+    if(bookingId !== (req as any).user.userId){
+        return res.status(403).json({
+            success:false,
+            data:{
+                message:'booking does not belong to user'
+            }
+        })
+    }
+
+    const bookings = await prisma.bookings.findFirst({
+        where:{
+            user_id:Number(bookingId)
+        }
+    })
+
+    if(!bookings){
+        return res.status(404).json({
+            success:false,
+            data:{
+                message:'booking not found'
+
+            }
+        })
+    }
+    }catch(error){
+        console.error('Error in put route \n',error)
+        res.status(400).json({
+            success:false,
+            data:{
+                message:'invalid inputs'
+            }
+        })
+    }
+    
 })
 
 export default router

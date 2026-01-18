@@ -50,7 +50,7 @@ router.post('/', async (req, res) => {
                 message: 'invalid inputs'
             });
         }
-        console.error("Error in creating booking", error);
+        console.error("Error in creating booking route \n", error);
         res.status(500).json({
             message: 'Internal server error'
         });
@@ -58,9 +58,72 @@ router.post('/', async (req, res) => {
 });
 router.get('/', async (req, res) => {
     try {
+        const { bookingId, summary } = req.query;
+        if (bookingId && summary) {
+            return res.status(400).json({
+                message: 'invalid request'
+            });
+        }
+        if (bookingId) {
+            const booking = await prisma.bookings.findFirst({ where: {
+                    user_id: req.user.userId,
+                    id: Number(bookingId)
+                } });
+            if (!booking) {
+                return res.status(404).json({
+                    message: 'bookingId not found'
+                });
+            }
+            res.status(200).json({
+                success: true,
+                data: {
+                    id: booking.id,
+                    car_name: booking.car_name,
+                    days: booking.days,
+                    rent_per_day: booking.rent_per_day,
+                    status: booking.status,
+                    totalCost: booking.rent_per_day * booking.days
+                }
+            });
+        }
+        if (summary) {
+            const bookings = await prisma.bookings.findMany({
+                where: {
+                    user_id: req.user.userId,
+                    status: {
+                        in: ['booked', 'completed']
+                    }
+                },
+                select: {
+                    days: true,
+                    rent_per_day: true,
+                }
+            });
+            const totalAmt = bookings.reduce((sum, booking) => {
+                return sum + (booking.days * booking.rent_per_day);
+            }, 0);
+            res.status(200).json({
+                success: true,
+                data: {
+                    userId: req.user.userId,
+                    username: req.user.username,
+                    totalBookings: bookings.length,
+                    totalAmountSpent: totalAmt
+                }
+            });
+        }
+        const bookings = await prisma.bookings.findMany({
+            where: {
+                user_id: req.user.userId
+            }
+        });
+        res.status(200).json({
+            success: true,
+            data: bookings
+        });
     }
     catch (error) {
-        console.error('Error in getting all booking', error);
+        console.error('Error in getting all booking route \n', error);
         res.status(500).json({
             message: 'Internal server error'
         });
